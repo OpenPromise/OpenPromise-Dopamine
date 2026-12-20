@@ -66,7 +66,19 @@
      `-Cadhoc`、`-s`、`-S<entitlements.plist>`，并对 App bundle 保留已注入的
      entitlements。它只用于本仓库的构建步骤；最终 IPA 的 Apple 账户签名仍由
      Sideloadly / Impactor / Lightning Signer 完成。
-   - 准备 Theos + iPhoneOS16.5.sdk（CI 使用 `theos/theos` 安装脚本并下载该 SDK）；
+   - 准备 Theos + iPhoneOS16.5.sdk。不要使用自动安装脚本里的 Homebrew ldid 步骤
+     （会和已装 `ldid-procursus` 冲突）；按上游 CI 的实质步骤手动克隆即可：
+
+     ```bash
+     export THEOS="$PWD/theos"
+     git clone --recursive https://github.com/theos/theos.git "$THEOS"
+     mkdir -p "$THEOS/sdks"
+     curl -fL -o "$THEOS/sdks/iPhoneOS16.5.sdk.tar.xz" \
+       https://github.com/theos/sdks/releases/latest/download/iPhoneOS16.5.sdk.tar.xz
+     tar -xJf "$THEOS/sdks/iPhoneOS16.5.sdk.tar.xz" -C "$THEOS/sdks"
+     rm "$THEOS/sdks/iPhoneOS16.5.sdk.tar.xz"
+     ls "$THEOS/makefiles/common.mk"
+     ```
    - 如后续步骤提示缺少 GNU 工具，再补装 `brew install findutils gnu-sed coreutils`
      并把相应 `libexec/gnubin` 目录加到 PATH；
    - 进入 `Application/Dopamine/Resources` 执行 `./download_bootstraps.sh`。
