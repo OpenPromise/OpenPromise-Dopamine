@@ -49,23 +49,23 @@
 3. 安装构建依赖（可按上游 CI 做）：
    - Xcode（最新稳定版）和命令行工具；
    - `brew install make libarchive`，使用 GNU make（macOS 上通常命令名是 `gmake`）；
-   - BaseBin 需要 Procursus ldid 的 `-Cadhoc -s` 选项。实测 Homebrew 的
-     `ldid-procursus` 2.1.5-procursus8 在这台 macOS 虚拟机上签名 ChOma 时会
-     `Segmentation fault: 11`（exit 139）。请改用 Procursus 官方 macOS ARM64 二进制：
+   - BaseBin 需要 ad-hoc 签名。实测在 Xcode 27.2 / iPhoneOS 27.2 SDK 生成的
+     ChOma Mach-O 上，Homebrew 和 Procursus 官方发布的
+     `ldid 2.1.5-procursus8` 都会 `Segmentation fault: 11`（exit 139）；macOS
+     自带的 `/usr/bin/codesign --force --sign - --timestamp=none --platform ios`
+     则实测成功（返回 0）。仓库提供了只实现 Dopamine 所用 ldid 参数的适配脚本，
+     用 `codesign` 替代构建期的 ldid：
 
      ```bash
-     mkdir -p "$HOME/bin"
-     curl -fL -o "$HOME/bin/ldid" \
-       https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus8/ldid_macosx_arm64
-     chmod +x "$HOME/bin/ldid"
+     install -m 755 scripts/ldid-codesign-shim "$HOME/bin/ldid"
      export PATH="$HOME/bin:$PATH"
      hash -r
      ```
 
-     SHA-256 应为
-     `99b8c3052c188184e259b9c512f8ceb7c40ca89e44c99bb96b38c4bd635ff4df`。
-     Intel Mac 请把文件名换成 `ldid_macosx_x86_64`。`$HOME/bin` 必须排在
-     `/opt/homebrew/bin` 前面，否则仍会调用到会崩溃的 Homebrew 版。
+     `$HOME/bin` 必须排在 `/opt/homebrew/bin` 前面。该适配脚本处理
+     `-Cadhoc`、`-s`、`-S<entitlements.plist>`，并对 App bundle 保留已注入的
+     entitlements。它只用于本仓库的构建步骤；最终 IPA 的 Apple 账户签名仍由
+     Sideloadly / Impactor / Lightning Signer 完成。
    - 准备 Theos + iPhoneOS16.5.sdk（CI 使用 `theos/theos` 安装脚本并下载该 SDK）；
    - 如后续步骤提示缺少 GNU 工具，再补装 `brew install findutils gnu-sed coreutils`
      并把相应 `libexec/gnubin` 目录加到 PATH；

@@ -1,0 +1,69 @@
+#!/bin/bash
+# Xcode 27.2 / iOS 27.2 SDK output makes ldid 2.1.5-procursus8 crash (exit 139).
+# This narrow adapter maps the ldid invocation forms used by the Dopamine build
+# to macOS's codesign, which signs the same Mach-O slices and injects entitlements.
+set -u
+
+entitlements=""
+files=()
+
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        -Cadhoc)
+            shift
+            ;;
+        -s)
+            shift
+            ;;
+        -S)
+            shift
+            if [ "$#" -gt 0 ] && [[ "$1" == *.plist ]] && [ -f "$1" ]; then
+                entitlements="$1"
+                shift
+            fi
+            ;;
+        -S*)
+            entitlements="${1#-S}"
+            shift
+            ;;
+        -h|--help)
+            echo "ldid-codesign-shim: maps Dopamine's ldid flags to macOS codesign"
+            exit 0
+            ;;
+        -*)
+            echo "ldid-codesign-shim: unsupported ldid option: $1" >&2
+            exit 2
+            ;;
+        *)
+            files+=("$1")
+            shift
+            ;;
+    esac
+done
+
+if [ "${#files[@]}" -eq 0 ]; then
+    echo "ldid-codesign-shim: no input file" >&2
+    exit 2
+fi
+if [ -n "$entitlements" ] && [ ! -f "$entitlements" ]; then
+    echo "ldid-codesign-shim: entitlements file not found: $entitlements" >&2
+    exit 1
+fi
+
+for file in "${files[@]}"; do
+    if [ ! -e "$file" ]; then
+        echo "ldid-codesign-shim: input not found: $file" >&2
+        exit 1
+    fi
+    command=(/usr/bin/codesign --force --sign - --timestamp=none --platform ios)
+    if [ -n "$entitlements" ]; then
+        command+=(--entitlements "$entitlements")
+    elif [ -d "$file" ]; then
+        # Application/Makefile first injects entitlements into the main binary,
+        # then invokes "ldid -s App.app". Keep those entitlements on the bundle.
+        command+=(--preserve-metadata=entitlements)
+    fi
+    command+=("$file")
+    echo "[ldid/codesign] $file" >&2
+    "${command[@]}" || exit $?
+done
