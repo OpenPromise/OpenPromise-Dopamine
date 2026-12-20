@@ -132,6 +132,11 @@ gmake -C BaseBin/MachOMerger clean
 gmake -j"$(sysctl -n hw.logicalcpu)" OPENSSL=1
 ```
 
+在 iPhoneOS 27.2 SDK 中，`<mach-o/loader.h>` 已间接提供 `struct relocation_info`，
+而 `weightBufs` 的私有 `aneProgram.h` 又定义了同名结构体，导致 arm64 exploit
+编译时重定义。已把该私有结构改为 `wb_relocation_info`（只影响 weightBufs 的
+私有布局，字段不变）。
+
 已完成（Windows 静态/资源级验证）：
 
 - `Info.plist` 可解析，`CFBundleDisplayName` 为“桦中科技”；
