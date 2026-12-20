@@ -172,7 +172,7 @@
         
         PSSpecifier *headerSpecifier = [PSSpecifier emptyGroupSpecifier];
         [headerSpecifier setProperty:@"DOHeaderCell" forKey:@"headerCellClass"];
-        [headerSpecifier setProperty:[NSString stringWithFormat:@"Settings"] forKey:@"title"];
+            [headerSpecifier setProperty:DOLocalizedString(@"Menu_Settings_Title") forKey:@"title"];
         [specifiers addObject:headerSpecifier];
         
         if (envManager.isSupported) {
@@ -235,20 +235,6 @@
             [tweakInjectionSpecifier setProperty:@"tweakInjectionEnabled" forKey:@"key"];
             [tweakInjectionSpecifier setProperty:@YES forKey:@"default"];
             [specifiers addObject:tweakInjectionSpecifier];
-            
-            if (!envManager.isJailbroken) {
-                PSSpecifier *verboseLogSpecifier = [PSSpecifier preferenceSpecifierNamed:DOLocalizedString(@"Settings_Verbose_Logs") target:self set:defSetter get:defGetter detail:nil cell:PSSwitchCell edit:nil];
-                [verboseLogSpecifier setProperty:@YES forKey:@"enabled"];
-                [verboseLogSpecifier setProperty:@"verboseLogsEnabled" forKey:@"key"];
-                [verboseLogSpecifier setProperty:@NO forKey:@"default"];
-                [specifiers addObject:verboseLogSpecifier];
-            }
-            
-            PSSpecifier *idownloadSpecifier = [PSSpecifier preferenceSpecifierNamed:DOLocalizedString(@"Settings_iDownload") target:self set:@selector(setIDownloadEnabled:specifier:) get:@selector(readIDownloadEnabled:) detail:nil cell:PSSwitchCell edit:nil];
-            [idownloadSpecifier setProperty:@YES forKey:@"enabled"];
-            [idownloadSpecifier setProperty:@"idownloadEnabled" forKey:@"key"];
-            [idownloadSpecifier setProperty:@NO forKey:@"default"];
-            [specifiers addObject:idownloadSpecifier];
             
             PSSpecifier *appJitSpecifier = [PSSpecifier preferenceSpecifierNamed:DOLocalizedString(@"Settings_Apps_JIT") target:self set:@selector(setAppJITEnabled:specifier:) get:@selector(readAppJITEnabled:) detail:nil cell:PSSwitchCell edit:nil];
             [appJitSpecifier setProperty:@YES forKey:@"enabled"];
@@ -345,51 +331,6 @@
                 }
             }
         }
-        
-        PSSpecifier *themingGroupSpecifier = [PSSpecifier emptyGroupSpecifier];
-        themingGroupSpecifier.name = DOLocalizedString(@"Section_Customization");
-        [specifiers addObject:themingGroupSpecifier];
-        
-        PSSpecifier *themeSpecifier = [PSSpecifier preferenceSpecifierNamed:DOLocalizedString(@"Theme") target:self set:defSetter get:defGetter detail:nil cell:PSLinkListCell edit:nil];
-        themeSpecifier.detailControllerClass = [DOPSListItemsController class];
-        [themeSpecifier setProperty:@YES forKey:@"enabled"];
-        [themeSpecifier setProperty:@"theme" forKey:@"key"];
-        [themeSpecifier setProperty:[[self themeIdentifiers] firstObject] forKey:@"default"];
-        [themeSpecifier setProperty:@"themeIdentifiers" forKey:@"valuesDataSource"];
-        [themeSpecifier setProperty:@"themeNames" forKey:@"titlesDataSource"];
-        [specifiers addObject:themeSpecifier];
-
-        PSSpecifier *bootlogoGropSpecifier = [PSSpecifier emptyGroupSpecifier];
-        bootlogoGropSpecifier.name = DOLocalizedString(@"Section_Boot_Logo");
-        [specifiers addObject:bootlogoGropSpecifier];
-
-        PSSpecifier *bootlogoEnabledSpecifier = [PSSpecifier preferenceSpecifierNamed:DOLocalizedString(@"Enabled") target:self set:@selector(setBootlogoEnabled:specifier:) get:defGetter detail:nil cell:PSSwitchCell edit:nil];
-        [bootlogoEnabledSpecifier setProperty:@YES forKey:@"enabled"];
-        [bootlogoEnabledSpecifier setProperty:@"bootlogoEnabled" forKey:@"key"];
-        [bootlogoEnabledSpecifier setProperty:@YES forKey:@"default"];
-        bootlogoEnabledSpecifier.identifier = @"bootlogoEnabled";
-        [specifiers addObject:bootlogoEnabledSpecifier];
-
-        _customBootlogoEnabledSpecifier = [PSSpecifier preferenceSpecifierNamed:DOLocalizedString(@"Custom_Boot_Logo") target:self set:@selector(setCustomBootlogoEnabled:specifier:) get:defGetter detail:nil cell:PSSwitchCell edit:nil];
-        [_customBootlogoEnabledSpecifier setProperty:@YES forKey:@"enabled"];
-        [_customBootlogoEnabledSpecifier setProperty:@"customBootlogoEnabled" forKey:@"key"];
-        [_customBootlogoEnabledSpecifier setProperty:@NO forKey:@"default"];
-        _customBootlogoEnabledSpecifier.identifier = @"customBootlogoEnabled";
-
-        _customBootlogoSpecifier = [PSSpecifier preferenceSpecifierNamed:DOLocalizedString(@"Select_Image") target:self set:defSetter get:defGetter detail:nil cell:PSButtonCell edit:nil];
-        _customBootlogoSpecifier.buttonAction = @selector(selectCustomBootlogoPressed);
-        [_customBootlogoSpecifier setProperty:@YES forKey:@"enabled"];
-        [_customBootlogoSpecifier setProperty:@"customBootlogo" forKey:@"key"];
-        _customBootlogoSpecifier.identifier = @"customBootlogo";
-
-        if ([[DOPreferenceManager sharedManager] boolPreferenceValueForKey:@"bootlogoEnabled" fallback:YES]) {
-            [specifiers addObject:_customBootlogoEnabledSpecifier];
-
-            if ([[DOPreferenceManager sharedManager] boolPreferenceValueForKey:@"customBootlogoEnabled" fallback:NO]) {
-                [specifiers addObject:_customBootlogoSpecifier];
-            }
-        }
-
         _specifiers = specifiers;
     }
     return _specifiers;

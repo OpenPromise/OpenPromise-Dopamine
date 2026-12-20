@@ -1,9 +1,81 @@
-<img src="https://github.com/opa334/Dopamine/assets/52459150/ed04dd3e-d879-456d-9aa3-d4ed44819c7e" width="64" />
+# 桦中科技（Dopamine 3.x 私有二开）
 
-# Dopamine
+基于 [OpenPromise/OpenPromise-Dopamine](https://github.com/OpenPromise/OpenPromise-Dopamine) 的 `3.x` 分支
+（提交 `5b1d2c1c3bf54dd8e3641d29c60cd3a0c13cde88`，对应 Dopamine 3.0.13）。
 
-A rootless semi-untethered jailbreak for iOS 15.0 - 17.3.1 (arm64e), iOS 15.0 - 18.7.1, 26.0 - 26.0.1 (A12/A13) and iOS 15.0 - 18.7.1 (arm64). More details will follow here soon.
+这是本机自用的品牌精简版。越狱核心、初始化、包管理器和设备适配逻辑沿用上游；
+仅修改软件显示名、图标/顶部字标和界面内容。上游 Dopamine 使用 MIT 许可，原文见
+`LICENSE.md`。内部 target、可执行文件名和 Bundle ID 保留 `Dopamine` / `com.opa334.Dopamine`
+不变，以保持越狱流程、权限和更新兼容。
 
-Please note that all issues related to version support will be deleted without response.
+## 已做改动
 
-Official website / download: https://ellekit.space/dopamine/
+- 软件显示名：`桦中科技`（`Application/Dopamine/Info.plist` 的 `CFBundleDisplayName`）。
+- 主屏图标：全部 5 个 `AppIcon*.appiconset`（主图标和备用图标）都由
+  `branding/huazhong-icon-source.jpg` 重新生成；设置页不再提供切换主题/图标的入口。
+  每个 set 已补全 `1024x1024` 的 App Store 槽位；PNG 为不透明 RGB，尺寸与 Contents.json 一致。
+- 顶部露出：`Dopamine.imageset` 的三档 PNG 已换成白色的“桦中科技”字标；
+  `branding/wordmark-preview.jpg` 是放在深色背景上的预览。
+- 主界面精简：
+  - 去掉标题下面的版本/作者署名文字；
+  - 去掉“关于 / Credits”入口；
+  - 去掉上游更新提示和更新入口，主界面只保留“设置 / 重启 SpringBoard / 重启用户空间 /
+    越狱（或已越狱状态）”这些核心操作。
+- 设置页精简：
+  - 保留漏洞利用选项、插件注入、App JIT、Jetsam、移除越狱以及操作按钮；
+  - 去掉“详细日志”“iDownload（开发者终端）”、主题/图标切换、开机 Logo 自定义入口；
+  - 设置页顶部标题改为跟随当前语言的“设置”。
+- 所有 `*.lproj/Localizable.strings` 的**值**中出现的 Dopamine 品牌文字改成“桦中科技”；
+  键名和代码里需要保持兼容的包名、路径、错误类型等未改。
+- 重新生成品牌资源的脚本：`scripts/rebrand_huazhong_assets.py`（需要 Pillow）。
+  原始图片保存在 `branding/huazhong-icon-source.jpg`（SHA-256
+  `3ac77230967d979b043c7194352bd814a90278d63eb7b5ef35e8593711a3d9c0`）。
+
+未删除也不应删除：越狱漏洞、BaseBin、引导环境、依赖包、许可证和内部 `Dopamine`
+标识。这些是运行所必需的内容，不属于“累赘文字”。
+
+## Mac 编译
+
+下面的步骤来自仓库的 `.github/workflows/main.yml`，需要 macOS + Xcode 和命令
+行工具。这边没有 Mac，未实际编译验证；请在 Mac 上执行：
+
+1. 把本分支源码带到 Mac（或 `git clone` 上游后在 Mac 上应用本仓库的补丁）。
+2. 初始化子模块（本 Windows 克隆没有初始化子模块）：
+
+   ```bash
+   git submodule update --init --recursive
+   ```
+
+3. 安装构建依赖（可按上游 CI 做）：
+   - Xcode（最新稳定版）和命令行工具；
+   - `brew install make libarchive`，使用 GNU make（macOS 上通常命令名是 `gmake`）；
+   - 准备 Theos + iPhoneOS16.5.sdk（CI 使用 `theos/theos` 安装脚本并下载该 SDK）；
+   - 安装 Procursus 的 `ldid`、`findutils`、`sed`、`coreutils` 等；
+   - 进入 `Application/Dopamine/Resources` 执行 `./download_bootstraps.sh`。
+4. 构建：
+
+   ```bash
+   export THEOS="$PWD/theos"
+   gmake -j"$(sysctl -n hw.logicalcpu)" OPENSSL=1
+   gmake -j"$(sysctl -n hw.logicalcpu)" NIGHTLY=1
+   ```
+
+   上游 CI 的产物在 `Application/Dopamine.ipa`。若只想快速看 App 资源，可在 Xcode
+   打开 `Application/Dopamine.xcodeproj`，选择 `Dopamine` scheme 编译到无签名 IPA；
+   完整可安装的越狱包仍应按上游 CI 构建 BaseBin/Packages/Standalone。
+
+5. 生成后的 IPA 仍是未签名包，需要用你自己的 Apple 账户证书/描述文件签名后安装。
+   之前我们已经做过 Impactor 2.7.3 二开的 `Lightning Signer`，可继续用于签名。
+
+## 验证范围
+
+已完成（Windows 静态/资源级验证）：
+
+- `Info.plist` 可解析，`CFBundleDisplayName` 为“桦中科技”；
+- 主 AppIcon 与 4 个备用图标集的 JSON 与 16 张 PNG 都存在，尺寸匹配，RGB 无 alpha；
+- 原始品牌图片来源哈希一致，新图标和字标已人工查看；
+- 修改过的 Objective-C 文件做了符号/括号/引用检查；无 Mac，所以**没有执行 Xcode
+  编译、链接或真机越狱验证**。
+
+真机/越狱测试必须在你 Mac 编译出 IPA 并签名安装后进行；不要用本仓库源码页面的文字
+代替上游 README 或 LICENSE。
