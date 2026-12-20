@@ -69,6 +69,19 @@
 
 ## 验证范围
 
+### Xcode 27 兼容性
+
+在 Xcode 27.2 / iPhoneOS 27.2 SDK 上，MachOMerger 的旧 Swift 包最低版本
+`iOS 14.0` 已低于 SDK 支持范围（15.0–27.2.x）。已把
+`BaseBin/MachOMerger/Makefile` 的 target 改为 `arm64-apple-ios15.0`，并把
+`BaseBin/MachOMerger/Package.swift` 的 platforms 改为 `.iOS(.v15)`。
+如果之前编译失败过，先清 MachOMerger 的构建缓存再重试：
+
+```bash
+gmake -C BaseBin/MachOMerger clean
+gmake -j"$(sysctl -n hw.logicalcpu)" OPENSSL=1
+```
+
 已完成（Windows 静态/资源级验证）：
 
 - `Info.plist` 可解析，`CFBundleDisplayName` 为“桦中科技”；
