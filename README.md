@@ -48,7 +48,8 @@
 
 3. 安装构建依赖（可按上游 CI 做）：
    - Xcode（最新稳定版）和命令行工具；
-   - `brew install make libarchive`，使用 GNU make（macOS 上通常命令名是 `gmake`）；
+   - `brew install make libarchive dpkg`，使用 GNU make（macOS 上通常命令名是 `gmake`）；
+     `dpkg` 提供构建 deb 包所需的 `dpkg-deb`；
    - BaseBin 需要 ad-hoc 签名。实测在 Xcode 27.2 / iPhoneOS 27.2 SDK 生成的
      ChOma Mach-O 上，Homebrew 和 Procursus 官方发布的
      `ldid 2.1.5-procursus8` 都会 `Segmentation fault: 11`（exit 139）；macOS
