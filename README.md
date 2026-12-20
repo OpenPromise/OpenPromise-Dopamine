@@ -48,9 +48,12 @@
 
 3. 安装构建依赖（可按上游 CI 做）：
    - Xcode（最新稳定版）和命令行工具；
-   - `brew install make libarchive`，使用 GNU make（macOS 上通常命令名是 `gmake`）；
+   - `brew install make libarchive ldid-procursus`，使用 GNU make（macOS 上通常命令名是 `gmake`）；
+     `ldid-procursus` 是上游 CI 所用的 Procursus ldid，BaseBin 会调用它的
+     `-Cadhoc -s` 选项；
    - 准备 Theos + iPhoneOS16.5.sdk（CI 使用 `theos/theos` 安装脚本并下载该 SDK）；
-   - 安装 Procursus 的 `ldid`、`findutils`、`sed`、`coreutils` 等；
+   - 如后续步骤提示缺少 GNU 工具，再补装 `brew install findutils gnu-sed coreutils`
+     并把相应 `libexec/gnubin` 目录加到 PATH；
    - 进入 `Application/Dopamine/Resources` 执行 `./download_bootstraps.sh`。
 4. 构建：
 
