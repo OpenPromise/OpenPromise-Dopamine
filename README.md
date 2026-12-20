@@ -92,9 +92,14 @@
      gmake OPENSSL=1
      install -m 755 trustcache "$HOME/bin/trustcache"
      cd -
+     unset CFLAGS LDFLAGS
      ```
 
      如果提示找不到 OpenSSL 头文件，先执行 `brew install openssl`。
+     **务必执行 `unset CFLAGS LDFLAGS`**：这两个变量只用于 trustcache，留在当前
+     shell 会污染 Theos 的交叉编译参数，表现为 `lipo: same architectures (arm64e)
+     found`。受污染的 rootlesshooks 需要先 `gmake -C BaseBin/rootlesshooks clean`
+     再重编。
    - 进入 `Application/Dopamine/Resources` 执行 `./download_bootstraps.sh`。
 4. 构建：
 
