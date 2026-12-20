@@ -81,6 +81,20 @@
      ```
    - 如后续步骤提示缺少 GNU 工具，再补装 `brew install findutils gnu-sed coreutils`
      并把相应 `libexec/gnubin` 目录加到 PATH；
+   - 生成 `basebin.tc` 还需 `trustcache`。上游 CI 从源码构建到
+     `/opt/procursus/bin/`；本机可直接装到已排在 PATH 前面的 `$HOME/bin`：
+
+     ```bash
+     git clone https://github.com/CRKatri/trustcache.git "$HOME/trustcache-src"
+     cd "$HOME/trustcache-src"
+     export CFLAGS="$CFLAGS -I$(brew --prefix openssl)/include -arch arm64"
+     export LDFLAGS="$LDFLAGS -L$(brew --prefix openssl)/lib -arch arm64"
+     gmake OPENSSL=1
+     install -m 755 trustcache "$HOME/bin/trustcache"
+     cd -
+     ```
+
+     如果提示找不到 OpenSSL 头文件，先执行 `brew install openssl`。
    - 进入 `Application/Dopamine/Resources` 执行 `./download_bootstraps.sh`。
 4. 构建：
 
