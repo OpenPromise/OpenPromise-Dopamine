@@ -117,6 +117,33 @@
 5. 生成后的 IPA 仍是未签名包，需要用你自己的 Apple 账户证书/描述文件签名后安装。
    之前我们已经做过 Impactor 2.7.3 二开的 `Lightning Signer`，可继续用于签名。
 
+## 指定手机离线资源（iPhone10,2 / iOS 16.7.16 / 20H392）
+
+本次按当前 USB 连接手机固定预置，不再在越狱时联网获取 Bootstrap 或内核：
+
+- 手机：`iPhone10,2`（iPhone 8 Plus，`d21ap`）；
+- 系统：`iOS 16.7.16`，构建号 `20H392`。
+- App 包内需要以下三个资源（由 Xcode 的 Resources 阶段复制到 `.app` 根部）：
+  - `bootstrap_1800.tar.zst`：Procursus 通用 rootless bootstrap；
+  - `bootstrap_1900.tar.zst`：Procursus 通用 rootless bootstrap；
+  - `kernelcache`：来自 Apple 官方 `iPhone_5.5_P3_16.7.16_20H392_Restore.ipsw`
+    的 `kernelcache.release.iphone10`，设备匹配 `d21ap`，资源文件名必须就是 `kernelcache`。
+- `BuildManifest.plist` 的该机型没有 `Ap,SecurePageTableMonitor` 或
+  `Ap,TrustedExecutionMonitor`，所以此机不需要内置 `sptm.img4` / `txm.img4`。
+- 校验值见 `Application/Dopamine/Resources/offline-iphone10-2-16.7.16.sha256`。
+  在 Resources 目录执行 `shasum -a 256 -c offline-iphone10-2-16.7.16.sha256`。
+- 这三个文件已在当前 Windows 工作区准备完毕；`git` 按 `Resources/.gitignore`
+  忽略它们，分发源码时需连同二进制资源包一起复制，不要只 `git clone`。
+
+在 Mac 上重新编译前可在 `Application/Dopamine/Resources` 检查三个文件（运行
+`download_bootstraps.sh` 会按固定 SHA-256 校验并补齐两个 Bootstrap），然后从
+仓库根目录执行 `gmake -j"$(sysctl -n hw.logicalcpu)" NIGHTLY=1`。重新安装前必须
+重新签名 IPA。构建后建议解压 IPA 检查 `Payload/Dopamine.app/` 根部存在
+`bootstrap_1800.tar.zst`、`bootstrap_1900.tar.zst`、`kernelcache`。
+
+这套资源只对上述机型、系统和构建号保证匹配。换到其它机型或升级系统后，应重新
+获取对应的 `kernelcache`，不能沿用 iPhone10,2 / 16.7.16 的内核。
+
 ## 验证范围
 
 ### Xcode 27 兼容性
