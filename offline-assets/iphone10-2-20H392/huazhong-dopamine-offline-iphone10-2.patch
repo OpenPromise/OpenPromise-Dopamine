@@ -1,0 +1,135 @@
+﻿From 17edab236793535f85cd2842b02f12d8fb709ad1 Mon Sep 17 00:00:00 2001
+From: Huazhong Local <huazhong@local>
+Date: Wed, 23 Dec 2026 21:12:21 +0800
+Subject: [PATCH] Bundle offline bootstraps and iPhone10,2 16.7.16 kernelcache
+
+---
+ .../Dopamine.xcodeproj/project.pbxproj        |  4 +++
+ Application/Dopamine/Resources/.gitignore     |  5 ++++
+ .../Dopamine/Resources/download_bootstraps.sh | 18 ++++++++++---
+ .../offline-iphone10-2-16.7.16.sha256         |  3 +++
+ README.md                                     | 27 +++++++++++++++++++
+ 5 files changed, 54 insertions(+), 3 deletions(-)
+ create mode 100644 Application/Dopamine/Resources/offline-iphone10-2-16.7.16.sha256
+
+diff --git a/Application/Dopamine.xcodeproj/project.pbxproj b/Application/Dopamine.xcodeproj/project.pbxproj
+index 16c29a1..ed15596 100644
+--- a/Application/Dopamine.xcodeproj/project.pbxproj
++++ b/Application/Dopamine.xcodeproj/project.pbxproj
+@@ -100,6 +100,7 @@
+ 		8C05B0152B631738001A7CF3 /* badRecovery.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 8C05B0032B63152B001A7CF3 /* badRecovery.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+ 		8C05B0182B632925001A7CF3 /* badRecovery.s in Sources */ = {isa = PBXBuildFile; fileRef = 8C05B0172B632925001A7CF3 /* badRecovery.s */; };
+ 		8C05C59F2B75A1770097A931 /* bootstrap_1800.tar.zst in Resources */ = {isa = PBXBuildFile; fileRef = 8C05C59E2B759F8A0097A931 /* bootstrap_1800.tar.zst */; };
++A11CE0000000000000000001 /* kernelcache in Resources */ = {isa = PBXBuildFile; fileRef = A11CE0000000000000000002 /* kernelcache */; };
+ 		8C05C5A02B75A17A0097A931 /* bootstrap_1900.tar.zst in Resources */ = {isa = PBXBuildFile; fileRef = 8C05C59D2B759F8A0097A931 /* bootstrap_1900.tar.zst */; };
+ 		8C2131912B50CA4B008E682C /* krkw.h in Headers */ = {isa = PBXBuildFile; fileRef = 8C2131782B50CA4B008E682C /* krkw.h */; };
+ 		8C2131922B50CA4B008E682C /* kread_sem_open.h in Headers */ = {isa = PBXBuildFile; fileRef = 8C21317B2B50CA4B008E682C /* kread_sem_open.h */; };
+@@ -541,6 +542,7 @@
+ 		8C05B0172B632925001A7CF3 /* badRecovery.s */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.asm; path = badRecovery.s; sourceTree = "<group>"; };
+ 		8C05C59D2B759F8A0097A931 /* bootstrap_1900.tar.zst */ = {isa = PBXFileReference; lastKnownFileType = file; path = bootstrap_1900.tar.zst; sourceTree = "<group>"; };
+ 		8C05C59E2B759F8A0097A931 /* bootstrap_1800.tar.zst */ = {isa = PBXFileReference; lastKnownFileType = file; path = bootstrap_1800.tar.zst; sourceTree = "<group>"; };
++A11CE0000000000000000002 /* kernelcache */ = {isa = PBXFileReference; lastKnownFileType = file; path = kernelcache; sourceTree = "<group>"; };
+ 		8C1FC8422B6460FD00282536 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+ 		8C2131782B50CA4B008E682C /* krkw.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = krkw.h; sourceTree = "<group>"; };
+ 		8C21317B2B50CA4B008E682C /* kread_sem_open.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = kread_sem_open.h; sourceTree = "<group>"; };
+@@ -1409,6 +1411,7 @@
+ 			isa = PBXGroup;
+ 			children = (
+ 				8C05C59E2B759F8A0097A931 /* bootstrap_1800.tar.zst */,
++				A11CE0000000000000000002 /* kernelcache */,
+ 				8C05C59D2B759F8A0097A931 /* bootstrap_1900.tar.zst */,
+ 				8CB94F032B59E17A0098BAFD /* basebin.tar */,
+ 				8CB94F022B59E17A0098BAFD /* basebin.tc */,
+@@ -1994,6 +1997,7 @@
+ 				8CCD2FC42B77AAA000F9C5DA /* basebin-link.deb in Resources */,
+ 				8C05C5A02B75A17A0097A931 /* bootstrap_1900.tar.zst in Resources */,
+ 				8C05C59F2B75A1770097A931 /* bootstrap_1800.tar.zst in Resources */,
++				A11CE0000000000000000001 /* kernelcache in Resources */,
+ 				042479A42B66916B0082581B /* Credits.plist in Resources */,
+ 				8C2875212BD850B4008B24DA /* LICENSE_libgrabkernel2.md in Resources */,
+ 				8C512B912B5C9F9100C6F14A /* sileo.deb in Resources */,
+diff --git a/Application/Dopamine/Resources/.gitignore b/Application/Dopamine/Resources/.gitignore
+index 2f99896..e3e1e49 100644
+--- a/Application/Dopamine/Resources/.gitignore
++++ b/Application/Dopamine/Resources/.gitignore
+@@ -1 +1,6 @@
+ bootstrap_*.tar.zst
++kernelcache
++sptm.img4
++sptm.im4p
++txm.img4
++txm.im4p
+diff --git a/Application/Dopamine/Resources/download_bootstraps.sh b/Application/Dopamine/Resources/download_bootstraps.sh
+index 7f6de3a..d61c87e 100755
+--- a/Application/Dopamine/Resources/download_bootstraps.sh
++++ b/Application/Dopamine/Resources/download_bootstraps.sh
+@@ -1,4 +1,16 @@
+-set -e
++#!/bin/sh
++set -eu
+ 
+-curl -L https://apt.procurs.us/bootstraps/1800/bootstrap-iphoneos-arm64.tar.zst --output bootstrap_1800.tar.zst
+-curl -L https://apt.procurs.us/bootstraps/1900/bootstrap-iphoneos-arm64.tar.zst --output bootstrap_1900.tar.zst
++fetch() {
++    version="$1"
++    expected="$2"
++    file="bootstrap_${version}.tar.zst"
++    url="https://apt.procurs.us/bootstraps/${version}/bootstrap-iphoneos-arm64.tar.zst"
++    if [ ! -f "$file" ] || ! printf '%s  %s\n' "$expected" "$file" | shasum -a 256 -c - >/dev/null 2>&1; then
++        curl --fail --location --retry 3 "$url" --output "$file"
++    fi
++    printf '%s  %s\n' "$expected" "$file" | shasum -a 256 -c -
++}
++
++fetch 1800 a99b39bb0344ee3b42bb961325038dceae7daaec500976f3b822cf36cccf020a
++fetch 1900 8354c3aa1ecdad8ebc47d9a76dfca6f830a2b757278068bd33b98bf1d638a9cb
+diff --git a/Application/Dopamine/Resources/offline-iphone10-2-16.7.16.sha256 b/Application/Dopamine/Resources/offline-iphone10-2-16.7.16.sha256
+new file mode 100644
+index 0000000..7bc1917
+--- /dev/null
++++ b/Application/Dopamine/Resources/offline-iphone10-2-16.7.16.sha256
+@@ -0,0 +1,3 @@
++a99b39bb0344ee3b42bb961325038dceae7daaec500976f3b822cf36cccf020a  bootstrap_1800.tar.zst
++8354c3aa1ecdad8ebc47d9a76dfca6f830a2b757278068bd33b98bf1d638a9cb  bootstrap_1900.tar.zst
++a2088b9dd36436c930eb9a6bcbcb48535e6de7a43a54f7f61ac75c53f678c676  kernelcache
+diff --git a/README.md b/README.md
+index 6972655..dd3979d 100644
+--- a/README.md
++++ b/README.md
+@@ -117,6 +117,33 @@
+ 5. 生成后的 IPA 仍是未签名包，需要用你自己的 Apple 账户证书/描述文件签名后安装。
+    之前我们已经做过 Impactor 2.7.3 二开的 `Lightning Signer`，可继续用于签名。
+ 
++## 指定手机离线资源（iPhone10,2 / iOS 16.7.16 / 20H392）
++
++本次按当前 USB 连接手机固定预置，不再在越狱时联网获取 Bootstrap 或内核：
++
++- 手机：`iPhone10,2`（iPhone 8 Plus，`d21ap`）；
++- 系统：`iOS 16.7.16`，构建号 `20H392`。
++- App 包内需要以下三个资源（由 Xcode 的 Resources 阶段复制到 `.app` 根部）：
++  - `bootstrap_1800.tar.zst`：Procursus 通用 rootless bootstrap；
++  - `bootstrap_1900.tar.zst`：Procursus 通用 rootless bootstrap；
++  - `kernelcache`：来自 Apple 官方 `iPhone_5.5_P3_16.7.16_20H392_Restore.ipsw`
++    的 `kernelcache.release.iphone10`，设备匹配 `d21ap`，资源文件名必须就是 `kernelcache`。
++- `BuildManifest.plist` 的该机型没有 `Ap,SecurePageTableMonitor` 或
++  `Ap,TrustedExecutionMonitor`，所以此机不需要内置 `sptm.img4` / `txm.img4`。
++- 校验值见 `Application/Dopamine/Resources/offline-iphone10-2-16.7.16.sha256`。
++  在 Resources 目录执行 `shasum -a 256 -c offline-iphone10-2-16.7.16.sha256`。
++- 这三个文件已在当前 Windows 工作区准备完毕；`git` 按 `Resources/.gitignore`
++  忽略它们，分发源码时需连同二进制资源包一起复制，不要只 `git clone`。
++
++在 Mac 上重新编译前可在 `Application/Dopamine/Resources` 检查三个文件（运行
++`download_bootstraps.sh` 会按固定 SHA-256 校验并补齐两个 Bootstrap），然后从
++仓库根目录执行 `gmake -j"$(sysctl -n hw.logicalcpu)" NIGHTLY=1`。重新安装前必须
++重新签名 IPA。构建后建议解压 IPA 检查 `Payload/Dopamine.app/` 根部存在
++`bootstrap_1800.tar.zst`、`bootstrap_1900.tar.zst`、`kernelcache`。
++
++这套资源只对上述机型、系统和构建号保证匹配。换到其它机型或升级系统后，应重新
++获取对应的 `kernelcache`，不能沿用 iPhone10,2 / 16.7.16 的内核。
++
+ ## 验证范围
+ 
+ ### Xcode 27 兼容性
+-- 
+2.56.1.windows.2
+
